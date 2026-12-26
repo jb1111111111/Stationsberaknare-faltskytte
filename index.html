@@ -53,7 +53,7 @@ ul{margin:6px 0 0;padding-left:18px}
 <div class="card">
 <h2>Per vapengrupp: skjutställning och antal skott</h2>
 <div class="row" id="pwrow"></div>
-<div class="mu" style="margin-top:6px">Skjutställningen gäller hela stationen för respektive vapengrupp. Med stödhand används en figur ett nummer lägre i gruppen (D.10.6.1). Min och max anger tillåtet antal skott per målgrupp för vapengruppen.</div>
+<div class="mu" style="margin-top:6px">Skjutställningen gäller hela stationen för respektive vapengrupp. Med stödhand kan samma figur användas på ett steg längre avstånd (D.10.6.1). Min och max anger tillåtet antal skott per målgrupp för vapengruppen.</div>
 </div>
 
 <div id="groups"></div>
@@ -209,7 +209,7 @@ function gcalc(g){
   const over=dist>max;
   const base=g.shots*N[w]*dist/max;
   const t=st.dark?base*1.3:base;
-  return{w,effs,max,dist,over,t,sp:Math.min(40,Math.max(5,(dist-5)/2))};
+  return{w,groups:fs.map(f=>f.g),max,dist,over,t,sp:Math.min(40,Math.max(5,(dist-5)/2))};
  });
  return{fs,res};
 }
@@ -234,11 +234,11 @@ function calc(){
   if(g.shots>g.figs.length*g.hits)msgs.push(`Målgrupp ${i+1}: ${g.shots} skott får inte rymmas i ${g.figs.length} figur(er) med max ${g.hits} träff per figur.`);
   W.forEach((w,x)=>{if(g.shots<st.smin[x]||g.shots>st.smax[x]){bad[x]=true;msgs.push(`Målgrupp ${i+1}, vapengrupp ${w}: ${g.shots} skott ligger utanför tillåtet intervall ${st.smin[x]}–${st.smax[x]}.`)}});
   const mods=[];
-  if(st.pw.some(Boolean))mods.push('stödhand: figur ett nummer lägre grupp (ej längre avstånd)');
-  if(st.dark)mods.push('mörker: figur ett nummer lägre grupp och 30 % längre skjuttid');
-  if(g.diag)mods.push('diagonala S-/L-mål: ett gruppnummer högre');
+  if(st.pw.some(Boolean))mods.push('stödhand: ett steg längre maxavstånd');
+  if(st.dark)mods.push('mörker: ett steg kortare maxavstånd och 30 % längre skjuttid');
+  if(g.diag)mods.push('diagonala S-/L-mål: ett steg längre maxavstånd (motsvarar högre gruppnummer)');
   el.querySelector('[data-info]').innerHTML=`${inf}${mods.length?'<br>Justering: '+mods.join('; ')+'.':''}`;
-  el.querySelector('[data-res]').innerHTML=`<table><tr><th>Vapengrupp</th><th>Skjutställning</th><th>Figurgrupp</th><th>Skott</th><th>Maxavstånd</th><th>Valt avstånd</th><th>Skjuttid</th><th>Mellanrum (ej verifierat)</th></tr>${c.res.map(x=>{if(x.over){bad[x.w]=true;msgs.push(`Målgrupp ${i+1}, ${W[x.w]}: valt avstånd ${x.dist} m överskrider maxavstånd ${x.max} m.`)}return `<tr><td>${W[x.w]}</td><td>${st.pw[x.w]?'med stödhand':'utan stödhand'}</td><td>${x.effs.join(' / ')}</td><td>${g.shots}</td><td>${x.max} m</td><td class="${x.over?'bad':''}">${x.dist} m${x.over?' – över max':''}</td><td>${f1(x.t)} s</td><td>${f1(x.sp)} cm${g.mv==='side'?` · rörelse ${f1(g.spd*x.t)} m`:''}</td></tr>`}).join('')}</table>`;
+  el.querySelector('[data-res]').innerHTML=`<table><tr><th>Vapengrupp</th><th>Skjutställning</th><th>Vald figurgrupp</th><th>Skott</th><th>Maxavstånd</th><th>Valt avstånd</th><th>Skjuttid</th><th>Mellanrum (ej verifierat)</th></tr>${c.res.map(x=>{if(x.over){bad[x.w]=true;msgs.push(`Målgrupp ${i+1}, ${W[x.w]}: valt avstånd ${x.dist} m överskrider maxavstånd ${x.max} m.`)}return `<tr><td>${W[x.w]}</td><td>${st.pw[x.w]?'med stödhand':'utan stödhand'}</td><td>${x.groups.join(' / ')}</td><td>${g.shots}</td><td>${x.max} m</td><td class="${x.over?'bad':''}">${x.dist} m${x.over?' – över max':''}</td><td>${f1(x.t)} s</td><td>${f1(x.sp)} cm${g.mv==='side'?` · rörelse ${f1(g.spd*x.t)} m`:''}</td></tr>`}).join('')}</table>`;
   c.res.forEach(x=>sh[x.w]+=x.t);
   if(i>0)turns+=g.turn;
   txt.push(`Målgrupp ${i+1}: ${c.fs.map(f=>f.n).join(' + ')} | ${MVT[g.mv]} | ${g.shots} skott | max träff/figur ${g.hits} | max ${c.res.map(x=>W[x.w]+' '+x.max+' m').join(', ')} | valt ${c.res.map(x=>W[x.w]+' '+x.dist+' m').join(', ')}${i>0?' | omriktning '+f1(g.turn)+' s':''}`);
@@ -249,9 +249,9 @@ function calc(){
  const rl=[];
  msgs.forEach(m=>rl.push(`<span class="bad">${m}</span>`));
  rl.push(mandatory()?'Utgångsställning 45° är obligatorisk eftersom skjutningen inleds mot fasta mål (D.10.4). Vapnet får lyftas först vid kommandot ”Eld”.':'Utgångsställning krävs inte när skjutningen inleds mot rörligt mål. Om 45° används adderas lyfttiden.');
- rl.push('Skjutställning (utan eller med stödhand) väljs per vapengrupp. Med stödhand används en figur ett nummer lägre i gruppen (D.10.6.1).');
+ rl.push('Skjutställning (utan eller med stödhand) väljs per vapengrupp. Med stödhand kan samma valda figur användas på ett steg längre avstånd (D.10.6.1).');
  rl.push('Stationen har alltid sex skott. Skott per målgrupp ska summera till sex och ligga inom min/max för varje vapengrupp.');
- if(st.dark)rl.push('Mörkerfältskjutning: figur ett nummer lägre grupp (större figur). Skjutningen blir 30 % längre. Lyft och omriktning ingår inte i de 30 %.');
+ if(st.dark)rl.push('Mörkerfältskjutning: samma valda figur får ett steg kortare maxavstånd (alternativt används en figur från gruppen ett nummer lägre). Skjutningen blir 30 % längre. Lyft och omriktning ingår inte i de 30 %.');
  rl.push(`Omriktning mellan målgrupper är minst ${f1(RE_MIN)} s enligt D.10.6.2. Exemplen i D.10.6.3 använder 1,0 s, vilket är en avvikelse från handbokens text.`);
  rl.push('Tiden räknas från kommandot ”Eld” till avslutande av ”Eld upphör”, som ska vara utdraget under tre sekunder. Vid rörliga mål räknas tiden från att målen blir synliga tills de försvinner (D.10.6).');
  rl.push('Mellanrummet mellan figurer, (avstånd − 5) / 2 cm, är hämtat från magnumfältskjutning (E.7.1) och är inte verifierat för fältskjutning.');
