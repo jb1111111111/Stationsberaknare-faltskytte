@@ -23,7 +23,7 @@ button{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:7px 12
 button.s{background:transparent;color:var(--ac);border:1px solid var(--ac)}
 button.x{background:transparent;color:var(--bad);border:1px solid var(--bad);padding:4px 9px}
 .figs{display:flex;flex-direction:column;gap:6px;margin:8px 0}
-.fr{display:flex;gap:8px;align-items:center}.fr select{flex:1;min-width:0}
+.fr{display:flex;gap:8px;align-items:center}.fr select{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
 .sc{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{border-bottom:1px solid var(--bd);padding:5px 6px;text-align:left;white-space:nowrap}
@@ -167,9 +167,11 @@ function targetOptions(g,selected){
    const vals=[0,1,2].map(w=>{
     const step=cl(f.g+(st.pw[w]?-1:0)+(st.dark?1:0)-(g.diag?1:0));
     const max=D[step][w];
-    return `${['A/R','B','C'][w]} ${f1(angularMrad(min,max))}`;
+    return f1(angularMrad(min,max));
    });
-   extra=` · ${vals.join(' / ')} mrad`;
+   // Fast bredd och monospace håller mrad-värdena i jämförbara kolumner.
+   const name=f.n.length>25?f.n.slice(0,24)+'…':f.n;
+   extra='  '+name.padEnd(25)+'  '+vals[0].padStart(5)+'  '+vals[1].padStart(5)+'  '+vals[2].padStart(5)+' mrad';
   }
   out+=`<option value="${i}"${i===selected?' selected':''}>${f.n}${f.m?' ('+f.m+' cm)':''}${extra}</option>`;
  });
