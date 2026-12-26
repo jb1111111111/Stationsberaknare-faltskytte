@@ -167,11 +167,10 @@ function targetOptions(g,selected){
    out+=`<optgroup label="Grupp ${f.g} — Max: ${maxLabel}">`;
    last=f.g;
   }
-  const dims=f.m?(f.m.startsWith('Ø')?[parseFloat(f.m.slice(1).replace(',','.'))]:f.m.split('x').map(v=>parseFloat(v.replace(',','.')))):null;
-  const min=dims?Math.min(...dims):null;
-  const vals=min===null?['','','']:maxes.map(dist=>f1(angularMrad(min,dist)));
+  const dims=f.m?(f.m.startsWith('Ø')?[parseFloat(f.m.slice(1).replace(',','.')),parseFloat(f.m.slice(1).replace(',','.'))]:f.m.split('x').map(v=>parseFloat(v.replace(',','.')))):null;
+  const vals=!dims||dims.length!==2||dims.some(v=>!Number.isFinite(v))?['','','']:maxes.map(dist=>f1(angularMrad(dims[0],dist))+'/'+f1(angularMrad(dims[1],dist)));
   const name=f.n+(f.m?' ('+f.m+' cm)':'');
-  const label=name.slice(0,50).padEnd(50,'\u00a0')+'\u00a0\u00a0mrad: '+vals.map(v=>v.padStart(5,'\u00a0')).join('\u00a0\u00a0');
+  const label=name.slice(0,50).padEnd(50,'\\u00a0')+'\\u00a0\\u00a0mrad H/V: '+vals.map(v=>v.padStart(9,'\\u00a0')).join('\\u00a0\\u00a0');
   out+=`<option value="${i}"${i===selected?' selected':''}>${label}</option>`;
  });
  return out+'</optgroup>';
