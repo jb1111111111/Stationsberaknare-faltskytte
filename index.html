@@ -171,7 +171,7 @@ function targetOptions(g,selected){
   const min=dims?Math.min(...dims):null;
   const vals=min===null?['','','']:maxes.map(dist=>f1(angularMrad(min,dist)));
   const name=f.n+(f.m?' ('+f.m+' cm)':'');
-  const label=name.padEnd(38)+'  mrad: '+vals.map(v=>v.padStart(5)).join('  ');
+  const label=name.slice(0,50).padEnd(50)+'  mrad: '+vals.map(v=>v.padStart(5)).join('  ');
   out+=`<option value="${i}"${i===selected?' selected':''}>${label}</option>`;
  });
  return out+'</optgroup>';
