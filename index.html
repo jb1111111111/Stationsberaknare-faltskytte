@@ -53,7 +53,7 @@ ul{margin:6px 0 0;padding-left:18px}
 <div class="card">
 <h2>Per vapengrupp: skjutställning och antal skott</h2>
 <div class="row" id="pwrow"></div>
-<div class="mu" style="margin-top:6px">Skjutställningen gäller hela stationen för respektive vapengrupp. Med stödhand används en figur ett nummer högre i gruppen (D.10.6.1). Min och max anger tillåtet antal skott per målgrupp för vapengruppen.</div>
+<div class="mu" style="margin-top:6px">Skjutställningen gäller hela stationen för respektive vapengrupp. Med stödhand används en figur ett nummer lägre i gruppen (D.10.6.1). Min och max anger tillåtet antal skott per målgrupp för vapengruppen.</div>
 </div>
 
 <div id="groups"></div>
@@ -203,7 +203,7 @@ function build(){
 function gcalc(g){
  const fs=g.figs.map(k=>F[k]);
  const res=[0,1,2].map(w=>{
-  const effs=fs.map(f=>cl(f.g+(st.pw[w]?1:0)-(st.dark?1:0)+(g.diag?1:0)));
+  const effs=fs.map(f=>cl(f.g+(st.pw[w]?-1:0)-(st.dark?1:0)+(g.diag?1:0)));
   const max=Math.min(...effs.map(e=>D[e][w]));
   const dist=+g.d[w]||max;
   const over=dist>max;
@@ -234,7 +234,7 @@ function calc(){
   if(g.shots>g.figs.length*g.hits)msgs.push(`Målgrupp ${i+1}: ${g.shots} skott får inte rymmas i ${g.figs.length} figur(er) med max ${g.hits} träff per figur.`);
   W.forEach((w,x)=>{if(g.shots<st.smin[x]||g.shots>st.smax[x]){bad[x]=true;msgs.push(`Målgrupp ${i+1}, vapengrupp ${w}: ${g.shots} skott ligger utanför tillåtet intervall ${st.smin[x]}–${st.smax[x]}.`)}});
   const mods=[];
-  if(st.pw.some(Boolean))mods.push('stödhand: figur ett nummer högre grupp (ej längre avstånd)');
+  if(st.pw.some(Boolean))mods.push('stödhand: figur ett nummer lägre grupp (ej längre avstånd)');
   if(st.dark)mods.push('mörker: figur ett nummer lägre grupp och 30 % längre skjuttid');
   if(g.diag)mods.push('diagonala S-/L-mål: ett gruppnummer högre');
   el.querySelector('[data-info]').innerHTML=`${inf}${mods.length?'<br>Justering: '+mods.join('; ')+'.':''}`;
@@ -249,7 +249,7 @@ function calc(){
  const rl=[];
  msgs.forEach(m=>rl.push(`<span class="bad">${m}</span>`));
  rl.push(mandatory()?'Utgångsställning 45° är obligatorisk eftersom skjutningen inleds mot fasta mål (D.10.4). Vapnet får lyftas först vid kommandot ”Eld”.':'Utgångsställning krävs inte när skjutningen inleds mot rörligt mål. Om 45° används adderas lyfttiden.');
- rl.push('Skjutställning (utan eller med stödhand) väljs per vapengrupp. Med stödhand används en figur ett nummer högre i gruppen (D.10.6.1).');
+ rl.push('Skjutställning (utan eller med stödhand) väljs per vapengrupp. Med stödhand används en figur ett nummer lägre i gruppen (D.10.6.1).');
  rl.push('Stationen har alltid sex skott. Skott per målgrupp ska summera till sex och ligga inom min/max för varje vapengrupp.');
  if(st.dark)rl.push('Mörkerfältskjutning: figur ett nummer lägre grupp (större figur). Skjutningen blir 30 % längre. Lyft och omriktning ingår inte i de 30 %.');
  rl.push(`Omriktning mellan målgrupper är minst ${f1(RE_MIN)} s enligt D.10.6.2. Exemplen i D.10.6.3 använder 1,0 s, vilket är en avvikelse från handbokens text.`);
