@@ -162,8 +162,12 @@ function targetOptions(g,selected){
   if(f.g!==last){if(last!==null)out+='</optgroup>';out+=`<optgroup label="Grupp ${f.g}">`;last=f.g}
   const steps=[0,1,2].map(w=>cl(f.g+(st.pw[w]?-1:0)+(st.dark?1:0)-(g.diag?1:0)));
   const maxes=steps.map((step,w)=>D[step][w]);
-  const extra=' | Maxavstånd: A '+maxes[0]+' m, B '+maxes[1]+' m, C '+maxes[2]+' m';
-  out+=`<option value="${i}"${i===selected?' selected':''}>Grupp ${f.g} – ${f.n}${f.m?' ('+f.m+' cm)':''}${extra}</option>`;
+  const dims=f.m?(f.m.startsWith('Ø'?[parseFloat(f.m.slice(1).replace(',','.'))]:f.m.split('x').map(v=>parseFloat(v.replace(',','.')))):null;
+  const min=dims?Math.min(...dims):null;
+  const vals=min===null?['','','']:maxes.map(dist=>f1(angularMrad(min,dist)));
+  const name=f.n+(f.m?' ('+f.m+' cm)':'');
+  const label='Grupp '+f.g+' '+name.padEnd(30)+'  Max: '+maxes.map((v,w)=>W[w]+' '+v+'m').join('  ')+'  mrad: '+vals.map(v=>v.padStart(5)).join('  ');
+  out+=`<option value="${i}"${i===selected?' selected':''}>${label}</option>`;
  });
  return out+'</optgroup>';
 }
