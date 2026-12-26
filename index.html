@@ -156,24 +156,14 @@ F.forEach((f,i)=>{if(f.g!==last){if(last!==null)OPT+='</optgroup>';OPT+=`<optgro
 OPT+='</optgroup>';
 const DEF=F.findIndex(f=>f.n==='C 30');
 function angularMrad(cm,dist){return 2*Math.atan((cm/100)/(2*dist))*1000}
-const TARGET_LABEL_WIDTH=Math.max(...F.map(f=>(f.n+(f.m?' ('+f.m+' cm)':'')).length));
 function targetOptions(g,selected){
  let out='',last=null;
  F.forEach((f,i)=>{
   if(f.g!==last){if(last!==null)out+='</optgroup>';out+=`<optgroup label="Grupp ${f.g}">`;last=f.g}
   const steps=[0,1,2].map(w=>cl(f.g+(st.pw[w]?-1:0)+(st.dark?1:0)-(g.diag?1:0)));
   const maxes=steps.map((step,w)=>D[step][w]);
-  const label=(f.n+(f.m?' ('+f.m+' cm)':'')).padEnd(TARGET_LABEL_WIDTH);
-  const maxText=maxes.map(v=>String(v).padStart(3)).join(' / ');
-  let mradText='     /      /      ';
-  if(f.m){
-   const dims=f.m.startsWith('Ø')?[parseFloat(f.m.slice(1).replace(',','.'))]:f.m.split('x').map(v=>parseFloat(v.replace(',','.')));
-   const min=Math.min(...dims);
-   const vals=maxes.map((dist,w)=>f1(angularMrad(min,dist)));
-   mradText=vals.map(v=>v.padStart(5)).join('  ');
-  }
-  const extra='  max '+maxText+' m   '+mradText+' mrad';
-  out+=`<option value="${i}"${i===selected?' selected':''}>${label}  ${extra}</option>`;
+  const extra=' | Maxavstånd: A '+maxes[0]+' m, B '+maxes[1]+' m, C '+maxes[2]+' m';
+  out+=`<option value="${i}"${i===selected?' selected':''}>Grupp ${f.g} – ${f.n}${f.m?' ('+f.m+' cm)':''}${extra}</option>`;
  });
  return out+'</optgroup>';
 }
