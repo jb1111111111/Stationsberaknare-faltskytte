@@ -203,8 +203,8 @@ function build(){
 function gcalc(g){
  const fs=g.figs.map(k=>F[k]);
  const res=[0,1,2].map(w=>{
-  const effs=fs.map(f=>cl(f.g+(st.pw[w]?-1:0)-(st.dark?1:0)+(g.diag?1:0)));
-  const max=Math.min(...effs.map(e=>D[e][w]));
+  const steps=fs.map(f=>cl(f.g+(st.pw[w]?-1:0)+(st.dark?1:0)-(g.diag?1:0)));
+  const max=Math.min(...steps.map(e=>D[e][w]));
   const dist=+g.d[w]||max;
   const over=dist>max;
   const base=g.shots*N[w]*dist/max;
