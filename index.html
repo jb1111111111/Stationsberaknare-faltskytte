@@ -160,18 +160,15 @@ function targetOptions(g,selected){
  let out='',last=null;
  F.forEach((f,i)=>{
   if(f.g!==last){if(last!==null)out+='</optgroup>';out+=`<optgroup label="Grupp ${f.g}">`;last=f.g}
-  let extra='';
+  const steps=[0,1,2].map(w=>cl(f.g+(st.pw[w]?-1:0)+(st.dark?1:0)-(g.diag?1:0)));
+  const maxes=steps.map((step,w)=>D[step][w]);
+  let extra='  max '+maxes.map(v=>String(v).padStart(3)).join(' / ')+' m';
   if(f.m){
    const dims=f.m.startsWith('Ø')?[parseFloat(f.m.slice(1).replace(',','.'))]:f.m.split('x').map(v=>parseFloat(v.replace(',','.')));
    const min=Math.min(...dims);
-   const vals=[0,1,2].map(w=>{
-    const step=cl(f.g+(st.pw[w]?-1:0)+(st.dark?1:0)-(g.diag?1:0));
-    const max=D[step][w];
-    return f1(angularMrad(min,max));
-   });
-   // Fast bredd och monospace håller mrad-värdena i jämförbara kolumner.
-   const name=f.n.length>25?f.n.slice(0,24)+'…':f.n;
-   extra='  '+name.padEnd(25)+'  '+vals[0].padStart(5)+'  '+vals[1].padStart(5)+'  '+vals[2].padStart(5)+' mrad';
+   const vals=maxes.map((dist,w)=>f1(angularMrad(min,dist)));
+   // Fast bredd och monospace håller maxavstånd och mrad-värden i kolumner.
+   extra+='  '+vals[0].padStart(5)+'  '+vals[1].padStart(5)+'  '+vals[2].padStart(5)+' mrad';
   }
   out+=`<option value="${i}"${i===selected?' selected':''}>${f.n}${f.m?' ('+f.m+' cm)':''}${extra}</option>`;
  });
