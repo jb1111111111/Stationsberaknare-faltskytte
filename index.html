@@ -51,7 +51,9 @@ ul{margin:6px 0 0;padding-left:18px}
 </head>
 <body>
 <main>
-<h1>Fältskytte – stationsberäknare</h1>\n<nav class="tabs" aria-label="Verktyg"><button id="tabbtn1" aria-selected="true" type="button">1 · Stationsberäknare</button><button id="tabbtn2" aria-selected="false" type="button">2 · Ballistik & mål</button></nav>\n<section id="tab1">
+<h1>Fältskytte – stationsberäknare</h1>
+<nav class="tabs" aria-label="Verktyg"><button id="tabbtn1" aria-selected="true" type="button">1 · Stationsberäknare</button><button id="tabbtn2" aria-selected="false" type="button">2 · Ballistik & mål</button></nav>
+<section id="tab1">
 <div class="mu">Enligt Svenska Pistolskytteförbundets Skjuthandbok upplaga 21 (2026), D.6, D.7.1 och D.10.4–D.10.6. Vapengrupp A &amp; R, B och C. Magnumfält (del E) ingår inte. Poängfältskjutning är en egen tävlingsform och ingår inte i denna beräkning.</div>
 
 <div class="card">
@@ -84,7 +86,25 @@ ul{margin:6px 0 0;padding-left:18px}
 </div>
 
 <div class="mu">Skjuttid per målgrupp = antal skott × sekunder per skott × (valt avstånd ÷ maxavstånd). Sekunder per skott vid maxavstånd är 2,0 (A &amp; R), 1,75 (B) och 1,5 (C). Mörkerfältskjutning ger 30 % längre skjuttid på skjutningen. Lyft och omriktning ingår inte i de 30 %. Summan avrundas uppåt till hel sekund. Beräkningen anger minsta tillåtna skjuttid, och tiden får ökas för en lättare skjutning.</div>
-</section>\n<section id="tab2" hidden>\n<div class="card"><h2>Ballistikinställningar</h2><div class="ball-controls">\n<label>Ammunition<select id="bPreset"><option value="22">.22 LR SK Pistol Match</option><option value="9">9 mm S&amp;B 124 gr</option></select></label>\n<label>Vapengrupp<select id="bGroup"><option value="2">C</option><option value="0">A &amp; R</option><option value="1">B</option></select></label>\n<label>Utgångshastighet (m/s)<input id="bv" type="number" value="282"></label>\n<label>Ballistisk koefficient G1<input id="bbc" type="number" step=".001" value=".13"></label>\n<label>Kulvikt (grain)<input id="bgr" type="number" value="40"></label>\n<label>Riktmedel över pipan (cm)<input id="bsh" type="number" step=".1" value="2"></label>\n<label>Inskjutningsavstånd (m)<input id="bzd" type="number" value="25"></label>\n<label>Träff över riktpunkt vid inskjutning (cm)<input id="bzo" type="number" step=".1" value="5"></label>\n</div><p class="mu">Förvalen kommer från din befintliga ballistikräknare. Alla värden går att ändra. Beräkningen använder samma G1-modell som originalräknaren (havsnivå, 15 °C, ingen vind).</p><p id="berr" class="bad" aria-live="polite"></p></div>\n<div class="card"><h2>Måldatabas från Skjuthandboken</h2><div class="sortbar">\n<label>Sortera efter<select id="bSort"><option value="group">Grupp</option><option value="v">MRAD vertikalt</option><option value="h">MRAD horisontellt</option></select></label>\n<label>Ordning<select id="bOrder"><option value="asc">Stigande (ASC)</option><option value="desc">Fallande (DESC)</option></select></label>\n<label>Sök mål<input id="bSearch" type="text" placeholder="Namn eller grupp"></label>\n</div><p class="mu">Varje figur visas separat, även när flera figurer tillhör samma målgrupp. Maxavstånd hämtas ur tabellen för vald vapengrupp. MRAD visas vertikalt/horisontellt baserat på mått och maxavstånd.</p><div id="ballCards" class="ball-grid"></div></div><div class="card"><h2>Ballistikdata</h2><div class="sc"><table><thead><tr><th>Avstånd</th><th>Bana (cm)</th><th>Hastighet (m/s)</th><th>Energi (J)</th><th>Flygtid (s)</th></tr></thead><tbody id="bStats"></tbody></table></div></div>\n</section>\n</main>
+</section>
+<section id="tab2" hidden>
+<div class="card"><h2>Ballistikinställningar</h2><div class="ball-controls">
+<label>Ammunition<select id="bPreset"><option value="22">.22 LR SK Pistol Match</option><option value="9">9 mm S&amp;B 124 gr</option></select></label>
+<label>Vapengrupp<select id="bGroup"><option value="2">C</option><option value="0">A &amp; R</option><option value="1">B</option></select></label>
+<label>Utgångshastighet (m/s)<input id="bv" type="number" value="282"></label>
+<label>Ballistisk koefficient G1<input id="bbc" type="number" step=".001" value=".13"></label>
+<label>Kulvikt (grain)<input id="bgr" type="number" value="40"></label>
+<label>Riktmedel över pipan (cm)<input id="bsh" type="number" step=".1" value="2"></label>
+<label>Inskjutningsavstånd (m)<input id="bzd" type="number" value="25"></label>
+<label>Träff över riktpunkt vid inskjutning (cm)<input id="bzo" type="number" step=".1" value="5"></label>
+</div><p class="mu">Förvalen kommer från din befintliga ballistikräknare. Alla värden går att ändra. Beräkningen använder samma G1-modell som originalräknaren (havsnivå, 15 °C, ingen vind).</p><p id="berr" class="bad" aria-live="polite"></p></div>
+<div class="card"><h2>Måldatabas från Skjuthandboken</h2><div class="sortbar">
+<label>Sortera efter<select id="bSort"><option value="group">Grupp</option><option value="v">MRAD vertikalt</option><option value="h">MRAD horisontellt</option></select></label>
+<label>Ordning<select id="bOrder"><option value="asc">Stigande (ASC)</option><option value="desc">Fallande (DESC)</option></select></label>
+<label>Sök mål<input id="bSearch" type="text" placeholder="Namn eller grupp"></label>
+</div><p class="mu">Varje figur visas separat, även när flera figurer tillhör samma målgrupp. Maxavstånd hämtas ur tabellen för vald vapengrupp. MRAD visas vertikalt/horisontellt baserat på mått och maxavstånd.</p><div id="ballCards" class="ball-grid"></div></div><div class="card"><h2>Ballistikdata</h2><div class="sc"><table><thead><tr><th>Avstånd</th><th>Bana (cm)</th><th>Hastighet (m/s)</th><th>Energi (J)</th><th>Flygtid (s)</th></tr></thead><tbody id="bStats"></tbody></table></div></div>
+</section>
+</main>
 
 <script>
 const D={0:[80,90,100],1:[70,80,90],2:[60,65,75],3:[50,55,65],4:[45,50,55],5:[40,45,50],6:[35,40,45],7:[30,35,40],8:[27,32,36],9:[24,27,30],10:[20,22,25],11:[16,18,20],12:[14,16,18],13:[12,14,16],14:[7,8,9]};
