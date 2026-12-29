@@ -69,7 +69,7 @@ ul{margin:6px 0 0;padding-left:18px}
 <div class="card">
 <h2>Per vapengrupp: skjutställning och antal skott</h2>
 <div class="row" id="pwrow"></div>
-<div class="mu" style="margin-top:6px">Skjutställningen gäller hela stationen för respektive vapengrupp. Med stödhand kan samma figur användas på ett steg längre avstånd (D.10.6.1). Antalet skott anges per målgrupp och ska tillsammans bli exakt sex.</div>
+<div class="mu" style="margin-top:6px">Skjutställningen gäller hela stationen för respektive vapengrupp. Med stödhand kan samma figur användas på ett steg längre avstånd (D.10.6.1). Skotten fördelas automatiskt mellan målgrupperna så att stationen alltid får exakt sex skott.</div>
 </div>
 
 <div id="groups"></div>
@@ -224,7 +224,7 @@ function card(g,i){
  <div class="figs">${g.figs.map((k,j)=>`<div class="fr"><select data-k="fig" data-j="${j}">${targetOptions(g,k)}</select>${g.figs.length>1?`<button class="x" data-act="rf" data-j="${j}">✕</button>`:''}</div>`).join('')}</div>
  ${g.figs.length<6?`<button class="s" data-act="af">+ Lägg till mål (${g.figs.length}/6)</button>`:'<span class="mu">Max 6 mål</span>'}
  <div class="row" style="margin-top:10px">
- <label>Skott i målgruppen<input type="number" min="1" max="6" data-k="shots" value="${g.shots}"></label>
+ 
  <label>Målspel<select data-k="mv">${Object.entries(MVT).map(([k,v])=>`<option value="${k}"${g.mv===k?' selected':''}>${v}</option>`).join('')}</select></label>
  <label data-sp>Hastighet m/s<input type="number" step="0.1" min="0" data-k="spd" value="${g.spd}"></label>
  ${i>0?`<label>Omriktning hit<select data-k="turn"><option value="1.5"${g.turn==1.5?' selected':''}>1,5 s (i linje på djupet)</option><option value="2"${g.turn==2?' selected':''}>2,0 s (i sida)</option></select></label>`:''}
