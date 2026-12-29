@@ -34,11 +34,24 @@ th{font-size:12px;color:var(--mu);font-weight:600}
 .sum>div{border:1px solid var(--bd);border-radius:8px;padding:10px}
 ul{margin:6px 0 0;padding-left:18px}
 [hidden]{display:none!important}
+
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1;padding:10px}.tabs button[aria-selected="true"]{background:#174d2a;box-shadow:inset 0 -3px #a8d5b3}
+#tab2[hidden],#tab1[hidden]{display:none}
+.ball-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.ball-card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;min-width:0}
+.ball-card h3{font-size:14px;margin:0 0 6px}
+.ball-card svg{width:100%;height:auto;max-height:210px;background:var(--in);border-radius:6px;margin:6px 0}
+.ball-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.ball-controls label{min-width:0}
+.ball-controls input,.ball-controls select{width:100%}
+.ball-meta{font-size:12px;color:var(--mu);display:flex;flex-wrap:wrap;gap:8px}
+.sortbar{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.sortbar label{min-width:140px}
 </style>
 </head>
 <body>
 <main>
-<h1>Fältskytte – stationsberäknare</h1>
+<h1>Fältskytte – stationsberäknare</h1>\n<nav class="tabs" aria-label="Verktyg"><button id="tabbtn1" aria-selected="true" type="button">1 · Stationsberäknare</button><button id="tabbtn2" aria-selected="false" type="button">2 · Ballistik & mål</button></nav>\n<section id="tab1">
 <div class="mu">Enligt Svenska Pistolskytteförbundets Skjuthandbok upplaga 21 (2026), D.6, D.7.1 och D.10.4–D.10.6. Vapengrupp A &amp; R, B och C. Magnumfält (del E) ingår inte. Poängfältskjutning är en egen tävlingsform och ingår inte i denna beräkning.</div>
 
 <div class="card">
@@ -71,7 +84,7 @@ ul{margin:6px 0 0;padding-left:18px}
 </div>
 
 <div class="mu">Skjuttid per målgrupp = antal skott × sekunder per skott × (valt avstånd ÷ maxavstånd). Sekunder per skott vid maxavstånd är 2,0 (A &amp; R), 1,75 (B) och 1,5 (C). Mörkerfältskjutning ger 30 % längre skjuttid på skjutningen. Lyft och omriktning ingår inte i de 30 %. Summan avrundas uppåt till hel sekund. Beräkningen anger minsta tillåtna skjuttid, och tiden får ökas för en lättare skjutning.</div>
-</main>
+</section>\n<section id="tab2" hidden>\n<div class="card"><h2>Ballistikinställningar</h2><div class="ball-controls">\n<label>Ammunition<select id="bPreset"><option value="22">.22 LR SK Pistol Match</option><option value="9">9 mm S&amp;B 124 gr</option></select></label>\n<label>Vapengrupp<select id="bGroup"><option value="2">C</option><option value="0">A &amp; R</option><option value="1">B</option></select></label>\n<label>Utgångshastighet (m/s)<input id="bv" type="number" value="282"></label>\n<label>Ballistisk koefficient G1<input id="bbc" type="number" step=".001" value=".13"></label>\n<label>Kulvikt (grain)<input id="bgr" type="number" value="40"></label>\n<label>Riktmedel över pipan (cm)<input id="bsh" type="number" step=".1" value="2"></label>\n<label>Inskjutningsavstånd (m)<input id="bzd" type="number" value="25"></label>\n<label>Träff över riktpunkt vid inskjutning (cm)<input id="bzo" type="number" step=".1" value="5"></label>\n</div><p class="mu">Förvalen kommer från din befintliga ballistikräknare. Alla värden går att ändra. Beräkningen använder samma G1-modell som originalräknaren (havsnivå, 15 °C, ingen vind).</p><p id="berr" class="bad" aria-live="polite"></p></div>\n<div class="card"><h2>Måldatabas från Skjuthandboken</h2><div class="sortbar">\n<label>Sortera efter<select id="bSort"><option value="group">Grupp</option><option value="v">MRAD vertikalt</option><option value="h">MRAD horisontellt</option></select></label>\n<label>Ordning<select id="bOrder"><option value="asc">Stigande (ASC)</option><option value="desc">Fallande (DESC)</option></select></label>\n<label>Sök mål<input id="bSearch" type="text" placeholder="Namn eller grupp"></label>\n</div><p class="mu">Varje figur visas separat, även när flera figurer tillhör samma målgrupp. Maxavstånd hämtas ur tabellen för vald vapengrupp. MRAD visas vertikalt/horisontellt baserat på mått och maxavstånd.</p><div id="ballCards" class="ball-grid"></div></div>\n</section>\n</main>
 
 <script>
 const D={0:[80,90,100],1:[70,80,90],2:[60,65,75],3:[50,55,65],4:[45,50,55],5:[40,45,50],6:[35,40,45],7:[30,35,40],8:[27,32,36],9:[24,27,30],10:[20,22,25],11:[16,18,20],12:[14,16,18],13:[12,14,16],14:[7,8,9]};
@@ -317,6 +330,19 @@ $('#addg').onclick=()=>{if(G.length<6){G.push(mk(1));balance();build()}};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(window._txt);$('#cmsg').textContent='Kopierat.'}catch(e){$('#cmsg').textContent='Kunde inte kopiera.'}};
 renderPw();
 build();
+
+const BM=[0,.5,.6,.7,.8,.85,.9,.925,.95,.975,1,1.025,1.05,1.1,1.2,1.3,1.4,1.6],BC=[.2629,.2032,.2034,.2165,.2546,.2901,.3415,.3734,.4084,.4448,.4805,.5136,.5427,.5883,.6393,.6589,.6625,.6467];
+function bcd(m){let i=0;while(i<BM.length-2&&m>BM[i+1])i++;return BC[i]+(BC[i+1]-BC[i])*(m-BM[i])/(BM[i+1]-BM[i])}
+function bfly(v,bc,sh,a,max){let x=0,y=-sh,vx=v*Math.cos(a),vy=v*Math.sin(a),t=0,next=0,out=[],dt=.00005;while(next<=max&&t<3){const s=Math.hypot(vx,vy);if(x>=next){out.push({d:next,y,v:s,t});next+=.1}const k=1.225*bcd(s/340.3)*Math.PI/8/(bc*703.07)*s;vx-=k*vx*dt;vy-=(k*vy+9.81)*dt;x+=vx*dt;y+=vy*dt;t+=dt}return out}
+function btrajectory(max){const v=+$('bv').value,bc=+$('bbc').value,sh=+$('bsh').value/100,zd=+$('bzd').value,zo=+$('bzo').value/100;if(!(v>=150&&v<=600&&bc>.05&&zd>=5&&zd<=100))return null;let lo=-.05,hi=.1,a=0;for(let i=0;i<22;i++){a=(lo+hi)/2;const q=bfly(v,bc,sh,a,Math.ceil(zd*10)/10);let p=q[q.length-1];if(p&&p.y>zo)hi=a;else lo=a}return bfly(v,bc,sh,a,Math.max(100,max))}
+function bparse(m){if(!m)return null;let z=m.toLowerCase().replace(/\s/g,'');if(z.startsWith('ø')){const v=parseFloat(z.slice(1).replace(',','.'));return [v,v]}const a=z.split('x').map(x=>parseFloat(x.replace(',','.')));return a.length===2&&a.every(Number.isFinite)?a:null}
+function bmrad(cm,dist){return 2*Math.atan((cm/100)/(2*dist))*1000}
+function bsvg(f,dim,at5,atMax){const ratio=dim?dim[0]/dim[1]:.7,w=150,h=Math.max(80,Math.min(190,150/Math.max(.35,ratio))),x=120,y=108;let shape='';if(!dim)shape='<ellipse cx="120" cy="108" rx="45" ry="60"/>';else if(ratio>1.45)shape='<rect x="35" y="82" width="170" height="52" rx="22"/>';else if(ratio<.72)shape='<rect x="83" y="18" width="74" height="180" rx="30"/>';else if(f.n.toLowerCase().includes('triangel'))shape='<path d="M120 20 L205 185 L35 185 Z"/>';else if(f.n.toLowerCase().includes('kvadrat'))shape='<rect x="52" y="40" width="136" height="136"/>';else shape='<ellipse cx="120" cy="108" rx="65" ry="82"/>';const sy=108,shift=v=>Math.max(-55,Math.min(55,v*5));return '<svg viewBox="0 0 240 220" role="img" aria-label="Målbild med siktlinje och beräknade träfflägen"><g fill="#303733" stroke="#111" stroke-width="2">'+shape+'</g><line x1="20" y1="'+sy+'" x2="220" y2="'+sy+'" stroke="#1683ff" stroke-width="5"/><circle cx="120" cy="'+(sy-shift(at5))+'" r="7" fill="none" stroke="#20d6a0" stroke-width="3"/><circle cx="120" cy="'+(sy-shift(atMax))+'" r="5" fill="#ed36b8" stroke="#fff" stroke-width="1.5"/><text x="12" y="212" fill="currentColor" font-size="9">Blå: siktlinje · Ring: 5 m · Punkt: max</text></svg>'}
+function bdraw(){const w=+$('bGroup').value,ammo=$('bPreset').value,maxData=[],tr=btrajectory(100);$('berr').textContent=tr?'':'Kontrollera ballistikvärdena (hastighet 150–600 m/s, BC > 0,05, inskjutning 5–100 m).';const sort=$('bSort').value,order=$('bOrder').value,search=$('bSearch').value.toLowerCase();for(let i=0;i<F.length;i++){const f=F[i],dim=bparse(f.m),mx=D[f.g]?.[w];if(!mx)continue;const m=dim?[bmrad(dim[0],mx),bmrad(dim[1],mx)]:[Infinity,Infinity];maxData.push({f,i,dim,m,mx})}let arr=maxData.filter(o=>(o.f.n+' '+o.f.g).toLowerCase().includes(search));arr.sort((a,b)=>{let x=sort==='group'?a.f.g:sort==='v'?a.m[1]:a.m[0],y=sort==='group'?b.f.g:sort==='v'?b.m[1]:b.m[0];return (x-y)*(order==='asc'?1:-1)||a.f.n.localeCompare(b.f.n,'sv')});$('ballCards').innerHTML=arr.map(o=>{const hit5=tr?tr[Math.min(tr.length-1,Math.round(5/.1))].y*100:0,hitM=tr?tr[Math.min(tr.length-1,Math.round(o.mx/.1))].y*100:0;const mm=o.dim?o.m.map(x=>x.toFixed(2)).join(' / '):'saknas';return '<article class="ball-card"><h3>Grupp '+o.f.g+' · '+o.f.n+'</h3>'+bsvg(o.f,o.dim,hit5,hitM)+'<div class="ball-meta"><span>Mått: '+(o.f.m||'ej angivet')+' cm</span><span>Max: '+o.mx+' m</span><span>MRAD V/H: '+(o.dim?o.m[1].toFixed(2)+' / '+o.m[0].toFixed(2):'saknas')+'</span></div><div class="mu">Beräknad bana: 5 m '+hit5.toFixed(1)+' cm · '+o.mx+' m '+hitM.toFixed(1)+' cm</div></article>'}).join('')||'<p class="mu">Inga mål matchar sökningen.</p>'}
+function bpreset(){if($('bPreset').value==='22'){$('bv').value=282;$('bbc').value=.13;$('bgr').value=40;$('bzo').value=5;$('bGroup').value=2}else{$('bv').value=355;$('bbc').value=.152;$('bgr').value=124;$('bzo').value=0;$('bGroup').value=0}bdraw()}
+$('tabbtn1').onclick=()=>{$('tab1').hidden=false;$('tab2').hidden=true;$('tabbtn1').setAttribute('aria-selected','true');$('tabbtn2').setAttribute('aria-selected','false')};
+$('tabbtn2').onclick=()=>{$('tab1').hidden=true;$('tab2').hidden=false;$('tabbtn1').setAttribute('aria-selected','false');$('tabbtn2').setAttribute('aria-selected','true');bdraw()};
+$('bPreset').onchange=bpreset;['bGroup','bv','bbc','bgr','bsh','bzd','bzo','bSort','bOrder','bSearch'].forEach(id=>$(id).addEventListener('input',bdraw));$('bGroup').addEventListener('change',bdraw);
 </script>
 </body>
 </html>
