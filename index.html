@@ -435,17 +435,20 @@ $('#bPreset').onchange=bpreset;['bGroup','bZero','bv','bbc','bgr','bsh','bzd','b
      const xLimit=paired?Math.floor(w*.58):w;
      // Ignore near-white JPEG paper/background noise. For Sköldmål, isolate dark target ink.
      const threshold=shield?105:225;
+     // Ignore the outer scan frame: it is not part of the target and otherwise
+     // forces the crop to retain a black line at the image edges.
+     const edgeX=Math.max(2,Math.round(w*.025)),edgeY=Math.max(2,Math.round(h*.025));
+     const xStart=edgeX,xEnd=Math.max(xStart+1,xLimit-edgeX),yStart=edgeY,yEnd=Math.max(yStart+1,h-edgeY);
      const colHits=new Uint32Array(xLimit),rowHits=new Uint32Array(h);
-     for(let y=0;y<h;y++)for(let xx=0;xx<xLimit;xx++){
+     for(let y=yStart;y<yEnd;y++)for(let xx=xStart;xx<xEnd;xx++){
       const p=(y*w+xx)*4;
       const active=shield?(d[p]<threshold&&d[p+1]<threshold&&d[p+2]<threshold):(Math.min(d[p],d[p+1],d[p+2])<threshold);
       if(active&&d[p+3]>16){colHits[xx]++;rowHits[y]++;}
      }
-     // Require a meaningful run of pixels in each row/column so isolated scan specks
-     // do not preserve huge white margins in the bounding box.
-     const minCol=Math.max(2,Math.round(h*.002)),minRow=Math.max(2,Math.round(xLimit*.002));
-     for(let xx=0;xx<xLimit;xx++)if(colHits[xx]>=minCol){if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;}
-     for(let y=0;y<h;y++)if(rowHits[y]>=minRow){if(y<minY)minY=y;if(y>maxY)maxY=y;}
+     // Ignore isolated scan specks when calculating the target's bounding box.
+     const minCol=Math.max(2,Math.round(h*.003)),minRow=Math.max(2,Math.round((xEnd-xStart)*.003));
+     for(let xx=xStart;xx<xEnd;xx++)if(colHits[xx]>=minCol){if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;}
+     for(let y=yStart;y<yEnd;y++)if(rowHits[y]>=minRow){if(y<minY)minY=y;if(y>maxY)maxY=y;}
      if(maxX<minX||maxY<minY){resolve(uri);return;}
      const pad=Math.max(2,Math.round(Math.max(maxX-minX+1,maxY-minY+1)*(shield?.05:.018)));
      minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(xLimit-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
