@@ -191,11 +191,9 @@ const RAW=`1|B 100|55x100
 13|Skidskyttemål|Ø11
 13|Helmatchtavla|
 14|Sköldmål|5,5x15,5`;
-// Målregistret normaliseras till två möjliga orienteringar. Måtten är alltid bredd × höjd.
-// Standardläge avgörs av måtten: bredd > höjd = liggande, höjd > bredd = stående.
-// Alternativt läge byter plats på måtten och flyttas en grupp:
-// stående alternativ från liggande standard = grupp -1; liggande alternativ från stående standard = grupp +1.
-// Om handboken listar båda lägena väljs raden som matchar måttens standardläge; den andra används som kontroll.
+// Målregistret: handbokens mått är bredd × höjd. Orienteringsordet avgör
+// hur figuren är uppställd; om det motsäger måttens proportioner vänds måtten.
+// Saknad orientering skapas enligt regel: stående grupp +1, liggande grupp -1.
 const rawTargets=RAW.split('\n').map(l=>{const[g,n,m]=l.split('|');return{g:+g,n,m:m||''}});
 const orientSuffix=/\s+(vertikal|horisontell)$/i;
 const normName=n=>n.replace(orientSuffix,'').trim();
@@ -204,22 +202,28 @@ const families=new Map();
 rawTargets.forEach(r=>{const key=normName(r.n);if(!families.has(key))families.set(key,[]);families.get(key).push(r)});
 const F=[];
 for(const [key,rows] of families){
- const first=rows[0],dims=parsedDims(first.m);
- if(!dims||Math.abs(dims[0]-dims[1])<1e-8||first.m.startsWith('Ø')){
-  const src=rows.find(r=>!orientSuffix.test(r.n))||first;
-  F.push({g:src.g,n:key,m:src.m,sourceName:src.n,orientation:'rund',count:key==='Skidskyttemål'?5:1,baseGroup:src.g,baseOrientation:'rund'});
-  continue;
+ const variants=new Map();
+ for(const r of rows){
+  const d=parsedDims(r.m),match=r.n.match(orientSuffix);
+  const orientation=match?(match[1].toLowerCase()==='vertikal'?'stående':'liggande'):!d||d[0]===d[1]?'rund':d[1]>d[0]?'stående':'liggande';
+  let dims=d;
+  if(d&&orientation!=='rund'){
+   const currently=d[1]>d[0]?'stående':d[0]>d[1]?'liggande':'rund';
+   if(currently!=='rund'&&currently!==orientation)dims=[d[1],d[0]];
+  }
+  if(!variants.has(orientation))variants.set(orientation,{g:r.g,n:key+' – '+orientation,m:dims?dims.join('x').replace('.',','):'',sourceName:r.n,orientation,count:1,baseGroup:r.g});
  }
- const baseOrientation=dims[0]>dims[1]?'liggande':'stående';
- const matching=rows.find(r=>{const m=r.n.match(orientSuffix);return m&&((m[1].toLowerCase()==='horisontell'&&baseOrientation==='liggande')||(m[1].toLowerCase()==='vertikal'&&baseOrientation==='stående'))});
- const src=matching||rows.find(r=>!orientSuffix.test(r.n))||first;
- const sd=parsedDims(src.m)||dims;
- const inferred=sd[0]>sd[1]?'liggande':'stående';
- const standardGroup=src.g;
- F.push({g:standardGroup,n:key+' – '+inferred,m:src.m,sourceName:src.n,orientation:inferred,count:key==='Skidskyttemål'?5:1,baseGroup:standardGroup,baseOrientation:inferred});
- const alt=inferred==='stående'?'liggande':'stående';
- const altGroup=Math.max(1,Math.min(14,standardGroup+(alt==='liggande'?1:-1)));
- F.push({g:altGroup,n:key+' – '+alt,m:sd[1]+'x'+sd[0],sourceName:src.n,orientation:alt,count:key==='Skidskyttemål'?5:1,baseGroup:standardGroup,baseOrientation:inferred});
+ if(key==='Skidskyttemål')for(const v of variants.values())v.count=5;
+ if(variants.has('rund')){F.push(...variants.values());continue}
+ if(!variants.size)continue;
+ const primary=variants.values().next().value;
+ const opposite=primary.orientation==='stående'?'liggande':'stående';
+ if(!variants.has(opposite)){
+  const d=parsedDims(primary.m);
+  const nextGroup=Math.max(1,Math.min(14,primary.g+(opposite==='stående'?1:-1)));
+  variants.set(opposite,{g:nextGroup,n:key+' – '+opposite,m:d?[d[1],d[0]].join('x').replace('.',','):'',sourceName:primary.sourceName,orientation:opposite,count:primary.count||1,baseGroup:primary.g});
+ }
+ F.push(...variants.values());
 }
 F.sort((a,b)=>a.g-b.g||a.n.localeCompare(b.n,'sv',{numeric:true,sensitivity:'base'}));
 let OPT='',last=null;
