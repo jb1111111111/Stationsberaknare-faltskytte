@@ -432,7 +432,7 @@ function bsvg(f,dim,at5,atMax,zeroAt){
  const img=!custom&&candidate&&candidate.length>1500?candidate:null;
  const artwork=custom?'<g fill="#000" stroke="#000" stroke-width="1.5">'+shape+'</g>':img?'<image data-target-key="'+f.sourceName+'" href="'+img+'" x="8" y="8" width="224" height="190" preserveAspectRatio="xMidYMid meet"'+(f.rotateImage?' transform="rotate(90 120 108)"':'')+'/>' :'<g fill="#303733" stroke="#111" stroke-width="2">'+shape+'</g>';
  const y5=Number.isFinite(at5)?at5:0,yMax=Number.isFinite(atMax)?atMax:0,selectedMax=zeroAt==='max',aimOffset=selectedMax?yMax:y5,mid=108;
- const targetScale=174/Math.max(dw,dh),aimY=mid+aimOffset*targetScale,lineHeight=174*dh/Math.max(dw,dh),lineTop=mid-lineHeight/2,lineBottom=mid+lineHeight/2;
+ const targetScale=174/dh,aimY=mid+aimOffset*targetScale,lineHeight=174*dh/Math.max(dw,dh),lineTop=mid-lineHeight/2,lineBottom=mid+lineHeight/2;
  const markers='<circle cx="'+cx+'" cy="'+mid+'" r="4.5" fill="#ed36b8" stroke="#fff" stroke-width="1.5"/>';
  const target='<svg class="ball-target" viewBox="0 0 240 220" role="img" aria-label="Målbild: '+f.n+'. Rosa punkt visar träff i mitten.">'+artwork+markers+'</svg>';
  const aimLabel=(aimOffset<0?'+':aimOffset>0?'−':'')+Math.abs(aimOffset).toFixed(1).replace('.',',')+' cm';
