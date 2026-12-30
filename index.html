@@ -235,7 +235,7 @@ function targetOptions(g,selected){
  let out='',last=null;
  F.forEach((f,i)=>{
   const steps=[0,1,2].map(w=>cl(f.g+(st.pw[w]?-1:0)+(st.dark?1:0)-(g.diag?1:0)));
-  const maxes=steps.map((step,w)=>f.n==='Helmatchtavla'?13:D[step][w]);
+  const maxes=steps.map((step,w)=>f.n.startsWith('Helmatchtavla')?13:D[step][w]);
   if(f.g!==last){
    if(last!==null)out+='</optgroup>';
    const maxLabel=maxes.map((v,w)=>W[w]+' '+v+'m').join('  ');
@@ -303,7 +303,7 @@ function gcalc(g){
  const fs=g.figs.map(k=>F[k]);
  const res=[0,1,2].map(w=>{
   const steps=fs.map(f=>cl(f.g+(st.pw[w]?-1:0)+(st.dark?1:0)-(g.diag?1:0)));
-  const max=Math.min(...fs.map((f,i)=>f.n==='Helmatchtavla'?13:D[steps[i]][w]));
+  const max=Math.min(...fs.map((f,i)=>f.n.startsWith('Helmatchtavla')?13:D[steps[i]][w]));
   const dist=+g.d[w]||max;
   const over=dist>max;
   const base=g.shots*N[w]*dist/max;
