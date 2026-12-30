@@ -201,6 +201,8 @@ const orientSuffix=/\s+(vertikal|horisontell)$/i;
 const normName=n=>n.replace(orientSuffix,'').trim();
 const parsedDims=m=>{if(!m)return null;const z=m.toLowerCase();if(z.startsWith('ø')){const v=parseFloat(z.slice(1).replace(',','.'));return[v,v]}const a=z.split('x').map(v=>parseFloat(v.replace(',','.')));return a.length===2&&a.every(Number.isFinite)?a:null};
 const families=new Map();
+// Dessa källbilder ligger roterade jämfört med målens angivna orientering.
+const rotateSourceFamilies=new Set(['A-oval 2','Sexkant 1','Ovalen nr 3','B-oval 2','S 15 D','A-oval 1','Stolpskottet','Ovalen nr 2']);
 rawTargets.forEach(r=>{const key=normName(r.n);if(!families.has(key))families.set(key,[]);families.get(key).push(r)});
 const F=[];
 for(const [key,rows] of families){
@@ -213,7 +215,7 @@ for(const [key,rows] of families){
    const currently=d[1]>d[0]?'stående':d[0]>d[1]?'liggande':'rund';
    if(currently!=='rund'&&currently!==orientation)dims=[d[1],d[0]];
   }
-  if(!variants.has(orientation))variants.set(orientation,{g:r.g,n:key+' – '+orientation,m:dims?dims.join('x').replace('.',','):'',sourceName:r.n,orientation,count:1,baseGroup:r.g});
+  if(!variants.has(orientation))variants.set(orientation,{g:r.g,n:key+' – '+orientation,m:dims?dims.join('x').replace('.',','):'',sourceName:r.n,orientation,rotateImage:rotateSourceFamilies.has(key),count:1,baseGroup:r.g});
  }
  if(key==='Skidskyttemål')for(const v of variants.values())v.count=5;
  if(variants.has('rund')){F.push(...variants.values());continue}
@@ -223,7 +225,7 @@ for(const [key,rows] of families){
  if(!variants.has(opposite)){
   const d=parsedDims(primary.m);
   const nextGroup=Math.max(1,Math.min(14,primary.g+(opposite==='stående'?1:-1)));
-  variants.set(opposite,{g:nextGroup,n:key+' – '+opposite,m:d?[d[1],d[0]].join('x').replace('.',','):'',sourceName:primary.sourceName,orientation:opposite,rotateImage:true,count:primary.count||1,baseGroup:primary.g});
+  variants.set(opposite,{g:nextGroup,n:key+' – '+opposite,m:d?[d[1],d[0]].join('x').replace('.',','):'',sourceName:primary.sourceName,orientation:opposite,rotateImage:!primary.rotateImage,count:primary.count||1,baseGroup:primary.g});
  }
  F.push(...variants.values());
 }
