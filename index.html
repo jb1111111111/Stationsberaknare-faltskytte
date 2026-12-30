@@ -427,7 +427,7 @@ function bsvg(f,dim,at5,atMax,zeroAt){
  const custom=isSki||isBRound||isShield||isBunker;
  const candidate=window.TARGET_IMAGES&&window.TARGET_IMAGES[f.sourceName];
  const img=!custom&&candidate&&candidate.length>1500?candidate:null;
- const artwork=custom?'<g fill="#303733" stroke="#111" stroke-width="1.5">'+shape+'</g>':img?'<image data-target-key="'+f.sourceName+'" href="'+img+'" x="8" y="8" width="224" height="190" preserveAspectRatio="xMidYMid meet"'+((f.rotateImage||f.sourceName==='Sexkant 3')?' transform="rotate(90 120 108)"':'')+'/>' :'<g fill="#303733" stroke="#111" stroke-width="2">'+shape+'</g>';
+ const artwork=custom?'<g fill="#000" stroke="#000" stroke-width="1.5">'+shape+'</g>':img?'<image data-target-key="'+f.sourceName+'" href="'+img+'" x="8" y="8" width="224" height="190" preserveAspectRatio="xMidYMid meet"'+((f.rotateImage||f.sourceName==='Sexkant 3')?' transform="rotate(90 120 108)"':'')+'/>' :'<g fill="#303733" stroke="#111" stroke-width="2">'+shape+'</g>';
  const sy=108,y5=Number.isFinite(at5)?at5:0,yMax=Number.isFinite(atMax)?atMax:0,zeroY=zeroAt==='max'?yMax:y5,lineY=sy+zeroY*scale,hit5Y=lineY-y5*scale,hitMaxY=lineY-yMax*scale;
  return '<svg viewBox="0 0 240 220" role="img" aria-label="Siktlinje och beräknade träfflägen enligt vald ballistisk inskjutning">'+artwork+'<line x1="20" y1="'+lineY+'" x2="220" y2="'+lineY+'" stroke="#1683ff" stroke-width="3"/><circle cx="120" cy="'+hit5Y+'" r="7" fill="none" stroke="#20d6a0" stroke-width="3"/><circle cx="120" cy="'+hitMaxY+'" r="5" fill="#ed36b8" stroke="#fff" stroke-width="1.5"/><text x="12" y="212" fill="currentColor" font-size="9">Blå: siktlinje · Ring: träff vid 5 m · Punkt: träff vid max</text></svg>';
 }
