@@ -436,8 +436,8 @@ function bsvg(f,dim,at5,atMax,zeroAt){
  const markers='<circle cx="'+cx+'" cy="'+mid+'" r="4.5" fill="#ed36b8" stroke="#fff" stroke-width="1.5"/>';
  const target='<svg class="ball-target" viewBox="0 0 240 220" role="img" aria-label="Målbild: '+f.n+'. Rosa punkt visar träff i mitten.">'+artwork+markers+'</svg>';
  const aimLabel=(aimOffset>0?'+':aimOffset<0?'−':'')+Math.abs(aimOffset).toFixed(1).replace('.',',')+' cm';
- const lineEnd=aimOffset>=0?212:8;
- const sight='<svg class="ball-sight" viewBox="0 0 80 220" role="img" aria-label="Generell siktbild. Korrigering '+aimLabel+'. Den svarta lodräta linjen går från mitten åt rätt håll. Den blå vågräta linjen ligger fast."><path d="M 40 '+mid+' V '+lineEnd+'" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M 8 '+mid+' H 72" fill="none" stroke="#1683ff" stroke-width="2.6"/><text x="35" y="'+(aimOffset>=0?mid-7:mid+14)+'" text-anchor="end" font-size="9" fill="currentColor">'+aimLabel+'</text></svg>';
+ const lineEnd=212;
+ const sight='<svg class="ball-sight" viewBox="0 0 80 220" role="img" aria-label="Generell siktbild. Korrigering '+aimLabel+'. Siktbildens linjer ligger fast; endast tecknet på cm-värdet ändras."><path d="M 40 '+mid+' V '+lineEnd+'" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M 8 '+mid+' H 72" fill="none" stroke="#1683ff" stroke-width="2.6"/><text x="35" y="101" text-anchor="end" font-size="9" fill="currentColor">'+aimLabel+'</text></svg>';
  return '<div class="ball-visual">'+target+sight+'</div>';
 }
 function bdistanceMarkup(f){const a1=f.n.startsWith('Helmatchtavla')?13:(D[f.g]||[])[0],a2=f.n.startsWith('Helmatchtavla')?13:(D[cl(f.g-1)]||[])[0],c1=f.n.startsWith('Helmatchtavla')?13:(D[f.g]||[])[2],c2=f.n.startsWith('Helmatchtavla')?13:(D[cl(f.g-1)]||[])[2];return '<div class="ball-distances"><b>Maxavstånd enligt målgrupp</b><div class="ball-distance-grid"><span>A · enhands <strong>'+a1+' m</strong></span><span>A · tvåhands <strong>'+a2+' m</strong></span><span>C · enhands <strong>'+c1+' m</strong></span><span>C · tvåhands <strong>'+c2+' m</strong></span></div></div>'}
