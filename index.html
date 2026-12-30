@@ -433,15 +433,21 @@ $('#bPreset').onchange=bpreset;['bGroup','bZero','bv','bbc','bgr','bsh','bzd','b
      const shield=key==='Sköldmål';
      // Paired target/military illustrations: inspect only the left-hand, ordinary target panel.
      const xLimit=paired?Math.floor(w*.58):w;
-     // Sköldmål: ignore the grey/brown photographed background and crop to the black target.
-     const threshold=shield?105:242;
+     // Ignore near-white JPEG paper/background noise. For Sköldmål, isolate dark target ink.
+     const threshold=shield?105:225;
+     const colHits=new Uint32Array(xLimit),rowHits=new Uint32Array(h);
      for(let y=0;y<h;y++)for(let xx=0;xx<xLimit;xx++){
       const p=(y*w+xx)*4;
-      const dark=shield?(d[p]<threshold&&d[p+1]<threshold&&d[p+2]<threshold):(d[p]<threshold||d[p+1]<threshold||d[p+2]<threshold);
-      if(dark&&d[p+3]>16){if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+      const active=shield?(d[p]<threshold&&d[p+1]<threshold&&d[p+2]<threshold):(Math.min(d[p],d[p+1],d[p+2])<threshold);
+      if(active&&d[p+3]>16){colHits[xx]++;rowHits[y]++;}
      }
-     if(maxX<minX){resolve(uri);return;}
-     const pad=Math.max(2,Math.round(Math.max(maxX-minX+1,maxY-minY+1)*(shield?.06:.025)));
+     // Require a meaningful run of pixels in each row/column so isolated scan specks
+     // do not preserve huge white margins in the bounding box.
+     const minCol=Math.max(2,Math.round(h*.002)),minRow=Math.max(2,Math.round(xLimit*.002));
+     for(let xx=0;xx<xLimit;xx++)if(colHits[xx]>=minCol){if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;}
+     for(let y=0;y<h;y++)if(rowHits[y]>=minRow){if(y<minY)minY=y;if(y>maxY)maxY=y;}
+     if(maxX<minX||maxY<minY){resolve(uri);return;}
+     const pad=Math.max(2,Math.round(Math.max(maxX-minX+1,maxY-minY+1)*(shield?.05:.018)));
      minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(xLimit-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
      const cw=maxX-minX+1,ch=maxY-minY+1,out=document.createElement('canvas');out.width=cw;out.height=ch;
      out.getContext('2d').drawImage(im,minX,minY,cw,ch,0,0,cw,ch);
