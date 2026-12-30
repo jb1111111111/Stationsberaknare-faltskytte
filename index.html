@@ -202,7 +202,7 @@ const normName=n=>n.replace(orientSuffix,'').trim();
 const parsedDims=m=>{if(!m)return null;const z=m.toLowerCase();if(z.startsWith('ø')){const v=parseFloat(z.slice(1).replace(',','.'));return[v,v]}const a=z.split('x').map(v=>parseFloat(v.replace(',','.')));return a.length===2&&a.every(Number.isFinite)?a:null};
 const families=new Map();
 // Dessa källbilder ligger roterade jämfört med målens angivna orientering.
-const rotateSourceFamilies=new Set(['A-oval 2','Sexkant 1','Ovalen nr 3','S 15 D','A-oval 1','Stolpskottet','Ovalen nr 2']);
+const rotateSourceFamilies=new Set(['A-oval 2','Sexkant 1','Sexkant 2','Ovalen nr 3','B-oval 2','S 15 D','A-oval 1','Stolpskottet','Ovalen nr 2']);
 rawTargets.forEach(r=>{const key=normName(r.n);if(!families.has(key))families.set(key,[]);families.get(key).push(r)});
 const F=[];
 for(const [key,rows] of families){
@@ -430,7 +430,7 @@ function bsvg(f,dim,at5,atMax,zeroAt){
  const custom=isSki||isBRound||isShield||isBunker;
  const candidate=window.TARGET_IMAGES&&window.TARGET_IMAGES[f.sourceName];
  const img=!custom&&candidate&&candidate.length>1500?candidate:null;
- const artwork=custom?'<g fill="#000" stroke="#000" stroke-width="1.5">'+shape+'</g>':img?'<image data-target-key="'+f.sourceName+'" href="'+img+'" x="8" y="8" width="224" height="190" preserveAspectRatio="xMidYMid meet"'+((f.rotateImage||f.sourceName==='Sexkant 3')?' transform="rotate(90 120 108)"':'')+'/>' :'<g fill="#303733" stroke="#111" stroke-width="2">'+shape+'</g>';
+ const artwork=custom?'<g fill="#000" stroke="#000" stroke-width="1.5">'+shape+'</g>':img?'<image data-target-key="'+f.sourceName+'" href="'+img+'" x="8" y="8" width="224" height="190" preserveAspectRatio="xMidYMid meet"'+(f.rotateImage?' transform="rotate(90 120 108)"':'')+'/>' :'<g fill="#303733" stroke="#111" stroke-width="2">'+shape+'</g>';
  const y5=Number.isFinite(at5)?at5:0,yMax=Number.isFinite(atMax)?atMax:0,selectedMax=zeroAt==='max',aimOffset=selectedMax?yMax:y5,mid=108;
  const targetScale=174/Math.max(dw,dh),aimY=mid+aimOffset*targetScale,lineHeight=174*dh/Math.max(dw,dh),lineTop=mid-lineHeight/2,lineBottom=mid+lineHeight/2;
  const markers='<circle cx="'+cx+'" cy="'+mid+'" r="4.5" fill="#ed36b8" stroke="#fff" stroke-width="1.5"/>';
