@@ -460,10 +460,10 @@ $('#bPreset').onchange=bpreset;['bGroup','bZero','bv','bbc','bgr','bsh','bzd','b
      c.width=im.naturalWidth;c.height=im.naturalHeight;x.drawImage(im,0,0);
      const w=c.width,h=c.height,d=x.getImageData(0,0,w,h).data;
      let minX=w,minY=h,maxX=-1,maxY=-1;
-     const paired=['B 100','B 65','1/3','1/7 huvud'].includes(key);
+     const paired=['B 100','B 65','1/3','1/4 rak','1/7 huvud'].includes(key);
      const shield=key==='Sköldmål';
      // Paired target/military illustrations: inspect only the left-hand, ordinary target panel.
-     const xLimit=key==='1/7 huvud'?Math.floor(w*.40):(paired?Math.floor(w*.58):w);
+     const xLimit=paired?Math.floor(w*.50):w;
      // Ignore near-white JPEG paper/background noise. For Sköldmål, isolate dark target ink.
      const threshold=shield?105:225;
      // Ignore the outer scan frame: it is not part of the target and otherwise
