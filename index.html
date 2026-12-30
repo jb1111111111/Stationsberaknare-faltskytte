@@ -196,8 +196,8 @@ const RAW=`1|B 100|55x100
 // Alternativt läge byter plats på måtten och flyttas en grupp:
 // stående alternativ från liggande standard = grupp -1; liggande alternativ från stående standard = grupp +1.
 // Om handboken listar båda lägena väljs raden som matchar måttens standardläge; den andra används som kontroll.
-const rawTargets=RAW.split('\\n').map(l=>{const[g,n,m]=l.split('|');return{g:+g,n,m:m||''}});
-const orientSuffix=/\\s+(vertikal|horisontell)$/i;
+const rawTargets=RAW.split('\n').map(l=>{const[g,n,m]=l.split('|');return{g:+g,n,m:m||''}});
+const orientSuffix=/\s+(vertikal|horisontell)$/i;
 const normName=n=>n.replace(orientSuffix,'').trim();
 const parsedDims=m=>{if(!m)return null;const z=m.toLowerCase();if(z.startsWith('ø')){const v=parseFloat(z.slice(1).replace(',','.'));return[v,v]}const a=z.split('x').map(v=>parseFloat(v.replace(',','.')));return a.length===2&&a.every(Number.isFinite)?a:null};
 const families=new Map();
