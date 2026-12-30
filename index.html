@@ -421,7 +421,7 @@ $('#bPreset').onchange=bpreset;['bGroup','bZero','bv','bbc','bgr','bsh','bzd','b
 <script>
 (function(){
  const imgs=window.TARGET_IMAGES||{};
- function trimData(uri){
+ function trimData(uri,key){
   return new Promise(resolve=>{
    const im=new Image(); im.onload=()=>{
     try{
@@ -429,30 +429,28 @@ $('#bPreset').onchange=bpreset;['bGroup','bZero','bv','bbc','bgr','bsh','bzd','b
      c.width=im.naturalWidth;c.height=im.naturalHeight;x.drawImage(im,0,0);
      const w=c.width,h=c.height,d=x.getImageData(0,0,w,h).data;
      let minX=w,minY=h,maxX=-1,maxY=-1;
-     const col=new Uint32Array(w);
-     for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){
+     const paired=['B 100','B 65','1/3','1/7 huvud'].includes(key);
+     const shield=key==='Sköldmål';
+     // Paired target/military illustrations: inspect only the left-hand, ordinary target panel.
+     const xLimit=paired?Math.floor(w*.58):w;
+     // Sköldmål: ignore the grey/brown photographed background and crop to the black target.
+     const threshold=shield?105:242;
+     for(let y=0;y<h;y++)for(let xx=0;xx<xLimit;xx++){
       const p=(y*w+xx)*4;
-      if(d[p]<242||d[p+1]<242||d[p+2]<242){if(d[p+3]>16){if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(y<minY)minY=y;if(y>maxY)maxY=y;col[xx]++;}}
+      const dark=shield?(d[p]<threshold&&d[p+1]<threshold&&d[p+2]<threshold):(d[p]<threshold||d[p+1]<threshold||d[p+2]<threshold);
+      if(dark&&d[p+3]>16){if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(y<minY)minY=y;if(y>maxY)maxY=y;}
      }
      if(maxX<minX){resolve(uri);return;}
-     // Remove a clearly separate second subject (e.g. the military demonstration figure):
-     // only split when a wide, nearly empty vertical gutter separates two substantial regions.
-     let best=-1,gap=0;
-     for(let xx=minX;xx<=maxX;xx++){if(col[xx]===0){gap++;}else{if(gap>best){best=gap;var split=xx-gap;}gap=0;}}
-     if(best>=Math.max(8,Math.round((maxX-minX+1)*.055))){
-      const left=split-minX,right=maxX-split+1;
-      if(left>=(maxX-minX+1)*.18&&right>=(maxX-minX+1)*.18)maxX=split-1;
-     }
-     const pad=Math.max(2,Math.round(Math.max(maxX-minX+1,maxY-minY+1)*.025));
-     minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(w-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
+     const pad=Math.max(2,Math.round(Math.max(maxX-minX+1,maxY-minY+1)*(shield?.06:.025)));
+     minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(xLimit-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
      const cw=maxX-minX+1,ch=maxY-minY+1,out=document.createElement('canvas');out.width=cw;out.height=ch;
      out.getContext('2d').drawImage(im,minX,minY,cw,ch,0,0,cw,ch);
-     resolve(out.toDataURL('image/jpeg',.92));
+     resolve(out.toDataURL('image/jpeg',.94));
     }catch(e){resolve(uri)}
    };im.onerror=()=>resolve(uri);im.src=uri;
   });
  }
- Promise.all(Object.entries(imgs).map(async([k,v])=>[k,await trimData(v)])).then(rows=>{
+ Promise.all(Object.entries(imgs).map(async([k,v])=>[k,await trimData(v,k)])).then(rows=>{
   for(const [k,v] of rows)imgs[k]=v;
   document.querySelectorAll('image[data-target-key]').forEach(node=>{
    const v=imgs[node.getAttribute('data-target-key')];if(v)node.setAttribute('href',v);
