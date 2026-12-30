@@ -202,7 +202,7 @@ const normName=n=>n.replace(orientSuffix,'').trim();
 const parsedDims=m=>{if(!m)return null;const z=m.toLowerCase();if(z.startsWith('ø')){const v=parseFloat(z.slice(1).replace(',','.'));return[v,v]}const a=z.split('x').map(v=>parseFloat(v.replace(',','.')));return a.length===2&&a.every(Number.isFinite)?a:null};
 const families=new Map();
 // Dessa källbilder ligger roterade jämfört med målens angivna orientering.
-const rotateSourceFamilies=new Set(['A-oval 2','Sexkant 1','Ovalen nr 3','B-oval 2','S 15 D','A-oval 1','Stolpskottet','Ovalen nr 2']);
+const rotateSourceFamilies=new Set(['A-oval 2','Sexkant 1','Ovalen nr 3','S 15 D','A-oval 1','Stolpskottet','Ovalen nr 2']);
 rawTargets.forEach(r=>{const key=normName(r.n);if(!families.has(key))families.set(key,[]);families.get(key).push(r)});
 const F=[];
 for(const [key,rows] of families){
